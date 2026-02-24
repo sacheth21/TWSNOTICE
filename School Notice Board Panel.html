@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<!-- saved from url=(0065)file:///C:/Users/JNV%20SAM%20LAB/Downloads/noticeboard_panel.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Notice Board Panel</title>
+<link href="./School Notice Board Panel_files/css2" rel="stylesheet">
+
+<style>
+  :root {
+    --bg:        #0a0e1a;
+    --surface:   #111827;
+    --card:      #1a2236;
+    --border:    #1e3a5f;
+    --accent:    #00d4ff;
+    --accent2:   #ff6b35;
+    --urgent:    #ff3b3b;
+    --normal:    #00d4ff;
+    --info:      #a78bfa;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --success:   #22c55e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(0,212,255,0.05) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,107,53,0.05) 0%, transparent 50%);
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #0d1b2e 0%, #111827 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 70px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: 0 0 15px rgba(0,212,255,0.4);
+  }
+
+  .logo-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .logo-sub {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: -2px;
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* MAIN LAYOUT */
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  /* FIREBASE CONFIG CARD */
+  .config-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .config-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .card-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .config-grid { grid-template-columns: 1fr; }
+  }
+
+  /* FORM ELEMENTS */
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  input, select, textarea {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+
+  select option { background: var(--surface); }
+
+  textarea {
+    resize: vertical;
+    min-height: 70px;
+    line-height: 1.5;
+  }
+
+  /* NOTICE SLOTS */
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+
+  @media (max-width: 700px) {
+    .slots-grid { grid-template-columns: 1fr; }
+  }
+
+  .slot-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .slot-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .slot-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .slot-card.urgent::before  { background: var(--urgent); }
+  .slot-card.normal::before  { background: var(--normal); }
+  .slot-card.info::before    { background: var(--info); }
+
+  .slot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .slot-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .slot-badge {
+    font-size: 0.6rem;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+  }
+
+  .badge-urgent { background: rgba(255,59,59,0.15); color: var(--urgent); border: 1px solid rgba(255,59,59,0.3); }
+  .badge-normal { background: rgba(0,212,255,0.1);  color: var(--normal); border: 1px solid rgba(0,212,255,0.2); }
+  .badge-info   { background: rgba(167,139,250,0.1);color: var(--info);   border: 1px solid rgba(167,139,250,0.2); }
+
+  .slot-fields { display: flex; flex-direction: column; gap: 0.7rem; }
+
+  /* PRIORITY SELECTOR */
+  .priority-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 0.3rem;
+  }
+
+  .prio-btn {
+    flex: 1;
+    padding: 6px 4px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .prio-btn.active-urgent { background: rgba(255,59,59,0.15); color: var(--urgent); border-color: var(--urgent); }
+  .prio-btn.active-normal { background: rgba(0,212,255,0.1);  color: var(--normal); border-color: var(--normal); }
+  .prio-btn.active-info   { background: rgba(167,139,250,0.1);color: var(--info);   border-color: var(--info); }
+
+  /* ACTIVE TOGGLE */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.3rem;
+  }
+
+  .toggle-label {
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .toggle {
+    position: relative;
+    width: 40px;
+    height: 22px;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 22px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; top: 3px;
+    background: var(--muted);
+    border-radius: 50%;
+    transition: 0.3s;
+  }
+
+  .toggle input:checked + .toggle-slider { background: rgba(0,212,255,0.3); }
+  .toggle input:checked + .toggle-slider::before {
+    transform: translateX(18px);
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* SEND BUTTON */
+  .send-btn {
+    width: 100%;
+    margin-top: 0.8rem;
+    padding: 0.7rem;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(0,212,255,0.05));
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.3);
+  }
+
+  .send-btn:hover {
+    background: linear-gradient(135deg, rgba(0,212,255,0.25), rgba(0,212,255,0.1));
+    box-shadow: 0 0 20px rgba(0,212,255,0.2);
+    transform: translateY(-1px);
+  }
+
+  .send-btn:active { transform: translateY(0); }
+
+  /* EXTRAS CARD */
+  .extras-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .extras-grid { grid-template-columns: 1fr; }
+  }
+
+  /* SEND ALL BUTTON */
+  .send-all-btn {
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: #000;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+  }
+
+  .send-all-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.5);
+  }
+
+  .send-all-btn:active { transform: translateY(0); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    z-index: 999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    max-width: 300px;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .toast.success {
+    background: rgba(34,197,94,0.15);
+    border: 1px solid rgba(34,197,94,0.4);
+    color: var(--success);
+    box-shadow: 0 4px 20px rgba(34,197,94,0.2);
+  }
+
+  .toast.error {
+    background: rgba(255,59,59,0.15);
+    border: 1px solid rgba(255,59,59,0.4);
+    color: var(--urgent);
+    box-shadow: 0 4px 20px rgba(255,59,59,0.2);
+  }
+
+  /* LCD PREVIEW */
+  .lcd-preview {
+    background: #1a2a1a;
+    border: 2px solid #2d4a2d;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: #7cfc7c;
+    line-height: 1.8;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px rgba(124,252,124,0.6);
+    min-height: 100px;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 0 10px rgba(0,100,0,0.2);
+    position: relative;
+  }
+
+  .lcd-preview::before {
+    content: 'LCD PREVIEW';
+    position: absolute;
+    top: -9px;
+    left: 10px;
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    background: var(--card);
+    padding: 0 6px;
+  }
+
+  .lcd-row {
+    white-space: pre;
+    overflow: hidden;
+    width: 20ch;
+  }
+
+  /* CLEAR BTN */
+  .clear-btn {
+    padding: 0.7rem 1.2rem;
+    border: 1px solid rgba(255,59,59,0.3);
+    border-radius: 8px;
+    background: rgba(255,59,59,0.08);
+    color: var(--urgent);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .clear-btn:hover {
+    background: rgba(255,59,59,0.15);
+    box-shadow: 0 0 15px rgba(255,59,59,0.2);
+  }
+
+  .expiry-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .expiry-row input {
+    width: 70px;
+    text-align: center;
+  }
+
+  .expiry-unit {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">📋</div>
+    <div>
+      <div class="logo-text">Notice Board</div>
+      <div class="logo-sub">Control Panel</div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span id="statusText">✅ /test-c1251-default-rtdb</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- FIREBASE CONFIG -->
+  <div class="config-card">
+    <div class="card-title">⚡ Firebase Configuration</div>
+    <div class="config-grid">
+      <div class="field">
+        <label>Database Host</label>
+        <input type="text" id="fbHost" placeholder="your-project-default-rtdb.firebaseio.com">
+      </div>
+      <div class="field">
+        <label>Database Auth Secret</label>
+        <input type="password" id="fbAuth" placeholder="Your Firebase Auth Secret">
+      </div>
+    </div>
+    <button class="send-btn" onclick="connectFirebase()" style="margin-top:1rem;">
+      ⚡ Connect to Firebase
+    </button>
+  </div>
+
+  <!-- NOTICE SLOTS -->
+  <div class="card-title" style="padding: 0 0.2rem;">📢 Notice Slots</div>
+  <div class="slots-grid">
+
+    <!-- SLOT 1 -->
+    <div class="slot-card urgent" id="slotCard1">
+      <div class="slot-header">
+        <div class="slot-num">Slot 01</div>
+        <div class="slot-badge badge-urgent" id="badge1">URGENT</div>
+      </div>
+      <div class="slot-fields">
+        <div class="field">
+          <label>Line 1</label>
+          <input type="text" id="s1l1" maxlength="60" placeholder="Notice heading..." oninput="updatePreview(1)">
+        </div>
+        <div class="field">
+          <label>Line 2</label>
+          <input type="text" id="s1l2" maxlength="60" placeholder="Notice details..." oninput="updatePreview(1)">
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <div class="priority-row">
+            <button class="prio-btn active-urgent" onclick="setPriority(1,&#39;URGENT&#39;)" id="p1u">🔴 Urgent</button>
+            <button class="prio-btn" onclick="setPriority(1,&#39;NORMAL&#39;)" id="p1n">🔵 Normal</button>
+            <button class="prio-btn" onclick="setPriority(1,&#39;INFO&#39;)" id="p1i">🟣 Info</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Expiry</label>
+          <div class="expiry-row">
+            <input type="number" id="s1exp" value="0" min="0" max="1440">
+            <span class="expiry-unit">minutes (0 = never)</span>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Active</span>
+          <label class="toggle">
+            <input type="checkbox" id="s1active" checked="">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <button class="send-btn" onclick="sendNotice(1)">▶ Send Slot 1</button>
+      </div>
+    </div>
+
+    <!-- SLOT 2 -->
+    <div class="slot-card normal" id="slotCard2">
+      <div class="slot-header">
+        <div class="slot-num">Slot 02</div>
+        <div class="slot-badge badge-normal" id="badge2">NORMAL</div>
+      </div>
+      <div class="slot-fields">
+        <div class="field">
+          <label>Line 1</label>
+          <input type="text" id="s2l1" maxlength="60" placeholder="Notice heading..." oninput="updatePreview(2)">
+        </div>
+        <div class="field">
+          <label>Line 2</label>
+          <input type="text" id="s2l2" maxlength="60" placeholder="Notice details..." oninput="updatePreview(2)">
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <div class="priority-row">
+            <button class="prio-btn" onclick="setPriority(2,&#39;URGENT&#39;)" id="p2u">🔴 Urgent</button>
+            <button class="prio-btn active-normal" onclick="setPriority(2,&#39;NORMAL&#39;)" id="p2n">🔵 Normal</button>
+            <button class="prio-btn" onclick="setPriority(2,&#39;INFO&#39;)" id="p2i">🟣 Info</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Expiry</label>
+          <div class="expiry-row">
+            <input type="number" id="s2exp" value="0" min="0" max="1440">
+            <span class="expiry-unit">minutes (0 = never)</span>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Active</span>
+          <label class="toggle">
+            <input type="checkbox" id="s2active" checked="">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <button class="send-btn" onclick="sendNotice(2)">▶ Send Slot 2</button>
+      </div>
+    </div>
+
+    <!-- SLOT 3 -->
+    <div class="slot-card info" id="slotCard3">
+      <div class="slot-header">
+        <div class="slot-num">Slot 03</div>
+        <div class="slot-badge badge-info" id="badge3">INFO</div>
+      </div>
+      <div class="slot-fields">
+        <div class="field">
+          <label>Line 1</label>
+          <input type="text" id="s3l1" maxlength="60" placeholder="Notice heading..." oninput="updatePreview(3)">
+        </div>
+        <div class="field">
+          <label>Line 2</label>
+          <input type="text" id="s3l2" maxlength="60" placeholder="Notice details..." oninput="updatePreview(3)">
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <div class="priority-row">
+            <button class="prio-btn" onclick="setPriority(3,&#39;URGENT&#39;)" id="p3u">🔴 Urgent</button>
+            <button class="prio-btn" onclick="setPriority(3,&#39;NORMAL&#39;)" id="p3n">🔵 Normal</button>
+            <button class="prio-btn active-info" onclick="setPriority(3,&#39;INFO&#39;)" id="p3i">🟣 Info</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Expiry</label>
+          <div class="expiry-row">
+            <input type="number" id="s3exp" value="0" min="0" max="1440">
+            <span class="expiry-unit">minutes (0 = never)</span>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Active</span>
+          <label class="toggle">
+            <input type="checkbox" id="s3active" checked="">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <button class="send-btn" onclick="sendNotice(3)">▶ Send Slot 3</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EXTRAS -->
+  <div class="config-card">
+    <div class="card-title">🎛️ Extra Settings</div>
+    <div class="extras-grid">
+      <div class="field">
+        <label>Ticker / Bottom Scroll Text</label>
+        <input type="text" id="tickerText" placeholder="Scrolling ticker message for bottom row...">
+      </div>
+      <div class="field">
+        <label>School Name</label>
+        <input type="text" id="schoolName" placeholder="ST. MARY HIGH SCHOOL">
+      </div>
+    </div>
+    <div class="toggle-row" style="margin-top:1rem;">
+      <span class="toggle-label">LCD Backlight</span>
+      <label class="toggle">
+        <input type="checkbox" id="backlightToggle" checked="">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <button class="send-btn" onclick="sendExtras()" style="margin-top:1rem;">
+      ▶ Send Extra Settings
+    </button>
+  </div>
+
+  <!-- LCD PREVIEW -->
+  <div class="config-card">
+    <div class="card-title">🖥️ LCD Preview</div>
+    <div class="lcd-preview" id="lcdPreview">
+      <div class="lcd-row" id="lcdRow0">! !! URGENT !!    </div>
+      <div class="lcd-row" id="lcdRow1">fuck you            </div>
+      <div class="lcd-row" id="lcdRow2">yyyy                </div>
+      <div class="lcd-row" id="lcdRow3">Time: 19:35:50  ||||</div>
+    </div>
+  </div>
+
+  <!-- SEND ALL + CLEAR ALL -->
+  <div style="display:flex; gap:1rem; align-items:center;">
+    <button class="send-all-btn" onclick="sendAll()">⚡ Send All Notices to Firebase</button>
+    <button class="clear-btn" onclick="clearAll()">🗑 Clear All</button>
+  </div>
+
+</main>
+
+<!-- TOAST -->
+<div class="toast success" id="toast">🗑 All notices cleared!</div>
+
+<script>
+  // ---- State ----
+  let db = null;
+  let priorities = { 1: 'NORMAL', 2: 'NORMAL', 3: 'NORMAL' };
+
+  // ---- Connect Firebase (REST API — no SDK needed) ----
+  async function connectFirebase() {
+    const host = document.getElementById('fbHost').value.trim();
+    const auth = document.getElementById('fbAuth').value.trim();
+
+    if (!host || !auth) {
+      showToast('Please enter Host and Auth Secret!', 'error');
+      return;
+    }
+
+    // Test the connection with a simple read
+    try {
+      const testUrl = `https://${host}/noticeboard.json?auth=${auth}&shallow=true`;
+      const res = await fetch(testUrl);
+
+      if (res.status === 401) {
+        showToast('❌ Auth Secret is wrong!', 'error');
+        return;
+      }
+      if (!res.ok) {
+        showToast('❌ Connection failed! Check Host URL.', 'error');
+        return;
+      }
+
+      // Save credentials
+      window._fbHost = host;
+      window._fbAuth = auth;
+
+      document.getElementById('statusText').textContent = '✅ ' + host.split('.')[0];
+      showToast('✅ Firebase Connected!', 'success');
+
+    } catch(e) {
+      showToast('❌ Error: ' + e.message, 'error');
+    }
+  }
+
+  // ---- Send via Firebase REST API ----
+  async function fbSet(path, data) {
+    const host = window._fbHost;
+    const auth = window._fbAuth;
+
+    if (!host || !auth) {
+      showToast('Connect to Firebase first!', 'error');
+      return false;
+    }
+
+    const url = `https://${host}/${path}.json?auth=${auth}`;
+
+    try {
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || 'Unknown error');
+      }
+      return true;
+    } catch(e) {
+      showToast('Error: ' + e.message, 'error');
+      return false;
+    }
+  }
+
+  // ---- Send Single Notice ----
+  async function sendNotice(slot) {
+    const l1     = document.getElementById(`s${slot}l1`).value.trim();
+    const l2     = document.getElementById(`s${slot}l2`).value.trim();
+    const exp    = parseInt(document.getElementById(`s${slot}exp`).value) || 0;
+    const active = document.getElementById(`s${slot}active`).checked;
+    const prio   = priorities[slot];
+
+    if (!l1) {
+      showToast(`Slot ${slot}: Line 1 cannot be empty!`, 'error');
+      return;
+    }
+
+    const data = {
+      line1: l1,
+      line2: l2,
+      priority: prio,
+      active: active,
+      expiry_minutes: exp
+    };
+
+    const ok = await fbSet(`noticeboard/notice${slot}`, data);
+    if (ok) showToast(`✅ Slot ${slot} sent successfully!`, 'success');
+  }
+
+  // ---- Send Extra Settings ----
+  async function sendExtras() {
+    const ticker    = document.getElementById('tickerText').value.trim();
+    const school    = document.getElementById('schoolName').value.trim();
+    const backlight = document.getElementById('backlightToggle').checked;
+
+    const tasks = [];
+    if (ticker)    tasks.push(fbSet('noticeboard/ticker', ticker));
+    if (school)    tasks.push(fbSet('noticeboard/school_name', school));
+    tasks.push(fbSet('noticeboard/backlight', backlight));
+
+    await Promise.all(tasks);
+    showToast('✅ Extra settings sent!', 'success');
+  }
+
+  // ---- Send All ----
+  async function sendAll() {
+    const host = window._fbHost;
+    const auth = window._fbAuth;
+    if (!host || !auth) { showToast('Connect to Firebase first!', 'error'); return; }
+
+    for (let slot = 1; slot <= 3; slot++) {
+      const l1 = document.getElementById(`s${slot}l1`).value.trim();
+      if (l1) await sendNotice(slot);
+    }
+    await sendExtras();
+    showToast('✅ All notices sent to Firebase!', 'success');
+  }
+
+  // ---- Clear All ----
+  async function clearAll() {
+    if (!confirm('Clear all notices from Firebase?')) return;
+    for (let slot = 1; slot <= 3; slot++) {
+      await fbSet(`noticeboard/notice${slot}`, {
+        line1: '', line2: '', priority: 'NORMAL',
+        active: false, expiry_minutes: 0
+      });
+      document.getElementById(`s${slot}l1`).value = '';
+      document.getElementById(`s${slot}l2`).value = '';
+      document.getElementById(`s${slot}active`).checked = false;
+    }
+    showToast('🗑 All notices cleared!', 'success');
+  }
+
+  // ---- Priority Selector ----
+  function setPriority(slot, prio) {
+    priorities[slot] = prio;
+
+    // Update buttons
+    ['URGENT','NORMAL','INFO'].forEach(p => {
+      const btn = document.getElementById(`p${slot}${p[0].toLowerCase()}`);
+      btn.className = 'prio-btn';
+      if (p === prio) btn.className += ` active-${p.toLowerCase()}`;
+    });
+
+    // Update card border color + badge
+    const card  = document.getElementById(`slotCard${slot}`);
+    const badge = document.getElementById(`badge${slot}`);
+    card.className  = `slot-card ${prio.toLowerCase()}`;
+    badge.className = `slot-badge badge-${prio.toLowerCase()}`;
+    badge.textContent = prio;
+
+    updatePreview(slot);
+  }
+
+  // ---- LCD Preview ----
+  function updatePreview(slot) {
+    const l1   = document.getElementById(`s${slot}l1`).value || 'Line 1 text here...';
+    const l2   = document.getElementById(`s${slot}l2`).value || 'Line 2 text here...';
+    const prio = priorities[slot];
+
+    const icons = { URGENT: '!! URGENT !!    ', NORMAL: 'NOTICE [1/3]     ', INFO: 'INFO   [1/3]     ' };
+    const icon  = { URGENT: '!', NORMAL: '🔔', INFO: 'i' };
+
+    document.getElementById('lcdRow0').textContent = (icon[prio] + ' ' + icons[prio]).substring(0, 20);
+    document.getElementById('lcdRow1').textContent = l1.substring(0, 20).padEnd(20);
+    document.getElementById('lcdRow2').textContent = l2.substring(0, 20).padEnd(20);
+  }
+
+  // ---- Toast Notification ----
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = `toast ${type} show`;
+    setTimeout(() => t.className = `toast ${type}`, 3000);
+  }
+
+  // ---- Live clock in LCD preview ----
+  setInterval(() => {
+    const now = new Date();
+    const t   = now.toTimeString().split(' ')[0];
+    document.getElementById('lcdRow3').textContent = ('Time: ' + t + '  ||||').substring(0, 20);
+  }, 1000);
+</script>
+
+
+</body></html>
